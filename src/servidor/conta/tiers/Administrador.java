@@ -3,7 +3,7 @@ import servidor.Request;
 import servidor.conta.Conta;
 
 public class Administrador extends Conta {
-    private Administrador(String nome, String email, String senha) {     //ninguem cria Admin direto, só pelo criar
+    public Administrador(String nome, String email, String senha) {     //ninguem cria Admin direto, só pelo criar
         super(nome, email, senha, true);
     }
 

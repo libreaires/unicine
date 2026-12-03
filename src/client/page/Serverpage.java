@@ -77,31 +77,37 @@ public class Serverpage extends Page {
         sectionTitle.setTextFill(Servidor.getCorTexto());
 
         Label labelTitulo = new Label("Título:");
+        labelTitulo.setAlignment(Pos.CENTER);
         labelTitulo.setTextFill(Servidor.getCorTexto());
         TextField fieldTitulo = fieldTemplate();
 
         Label labelSinopse = new Label("Sinopse:");
+        labelSinopse.setAlignment(Pos.CENTER);
         labelSinopse.setTextFill(Servidor.getCorTexto());
         TextField fieldSinopse = fieldTemplate();
 
         Label labelGenero = new Label("Gênero:");
+        labelGenero.setAlignment(Pos.CENTER);
         labelGenero.setTextFill(Servidor.getCorTexto());
         TextField fieldGenero = fieldTemplate();
 
         Label labelAno = new Label("Ano:");
+        labelAno.setAlignment(Pos.CENTER);
         labelAno.setTextFill(Servidor.getCorTexto());
         TextField fieldAno = fieldTemplate();
 
-        Label labelIdade = new Label("Classificação Indicativa (Idade):");
+        Label labelIdade = new Label("Classificação Indicativa:");
+        labelIdade.setAlignment(Pos.CENTER);
         labelIdade.setTextFill(Servidor.getCorTexto());
         TextField fieldIdade = fieldTemplate();
 
         Label labelDuracao = new Label("Duração (min):");
+        labelDuracao.setAlignment(Pos.CENTER);
         labelDuracao.setTextFill(Servidor.getCorTexto());
         TextField fieldDuracao = fieldTemplate();
 
-        Button btnSalvar = buttonTemplate("Salvar Filme");
-        btnSalvar.setOnAction(e -> {
+        Button linkSalvar = buttonTemplate("Salvar Filme");
+        linkSalvar.setOnAction(e -> {
             String titulo = fieldTitulo.getText();
             String sinopse = fieldSinopse.getText();
             String genero = fieldGenero.getText();
@@ -120,24 +126,26 @@ public class Serverpage extends Page {
             fieldDuracao.clear();
         });
 
-        HBox rowDetalhes = new HBox(12,
-                new VBox(labelAno, fieldAno),
-                new VBox(labelIdade, fieldIdade),
-                new VBox(labelDuracao, fieldDuracao)
+        HBox detalhes = new HBox(16,
+                new VBox(8, labelAno, fieldAno),
+                new VBox(8, labelIdade, fieldIdade),
+                new VBox(8, labelDuracao, fieldDuracao)
         );
+        // style
+        detalhes.setSpacing(8);
 
         VBox fields = new VBox(
                 sectionTitle,
-                new VBox(labelTitulo, fieldTitulo),
-                new VBox(labelSinopse, fieldSinopse),
-                new VBox(labelGenero, fieldGenero),
-                rowDetalhes,
-                btnSalvar
+                new VBox(8, labelTitulo, fieldTitulo),
+                new VBox(8, labelSinopse, fieldSinopse),
+                new VBox(8, labelGenero, fieldGenero),
+                detalhes,
+                linkSalvar
         );
         // style
-        fields.setSpacing(12);
+        fields.setSpacing(16);
         fields.setPadding(new Insets(16));
-        fields.setAlignment(Pos.CENTER_LEFT);
+        fields.setAlignment(Pos.CENTER);
         fields.setBackground(Background.fill(Servidor.getCorFundo()));
 
         return fields;
@@ -164,7 +172,7 @@ public class Serverpage extends Page {
         labelAno.setTextFill(Servidor.getCorTexto());
         TextField fieldAno = fieldTemplate();
 
-        Label labelIdade = new Label("Classificação Indicativa (Idade):");
+        Label labelIdade = new Label("Classificação Indicativa:");
         labelIdade.setTextFill(Servidor.getCorTexto());
         TextField fieldIdade = fieldTemplate();
 
@@ -172,8 +180,8 @@ public class Serverpage extends Page {
         labelTemporadas.setTextFill(Servidor.getCorTexto());
         TextField fieldTemporadas = fieldTemplate();
 
-        Button btnSalvar = buttonTemplate("Salvar Seriado");
-        btnSalvar.setOnAction(e -> {
+        Button linkSalvar = buttonTemplate("Salvar Seriado");
+        linkSalvar.setOnAction(e -> {
             String titulo = fieldTitulo.getText();
             String sinopse = fieldSinopse.getText();
             String genero = fieldGenero.getText();
@@ -192,23 +200,24 @@ public class Serverpage extends Page {
             fieldTemporadas.clear();
         });
 
-        HBox rowDetalhes = new HBox(12,
-                new VBox(labelAno, fieldAno),
-                new VBox(labelIdade, fieldIdade),
-                new VBox(labelTemporadas, fieldTemporadas)
+        HBox detalhes = new HBox(16,
+                new VBox(8, labelAno, fieldAno),
+                new VBox(8, labelIdade, fieldIdade),
+                new VBox(8, labelTemporadas, fieldTemporadas)
         );
+        detalhes.setSpacing(8);
 
         VBox fields = new VBox(
                 sectionTitle,
-                new VBox(labelTitulo, fieldTitulo),
-                new VBox(labelSinopse, fieldSinopse),
-                new VBox(labelGenero, fieldGenero),
-                rowDetalhes,
-                btnSalvar
+                new VBox(8, labelTitulo, fieldTitulo),
+                new VBox(8, labelSinopse, fieldSinopse),
+                new VBox(8, labelGenero, fieldGenero),
+                detalhes,
+                linkSalvar
         );
-        fields.setSpacing(12);
+        fields.setSpacing(16);
         fields.setPadding(new Insets(16));
-        fields.setAlignment(Pos.CENTER_LEFT);
+        fields.setAlignment(Pos.CENTER);
         fields.setBackground(Background.fill(Servidor.getCorFundo()));
 
         return fields;
@@ -233,23 +242,20 @@ public class Serverpage extends Page {
 
         Label labelTier = new Label("Plano:");
         labelTier.setTextFill(Servidor.getCorTexto());
-        ComboBox<String> comboTier = new ComboBox<>();
-        comboTier.getItems().addAll("Basic", "Premium", "Admin");
-        comboTier.setValue("Basic");
+        TextField fieldTier = fieldTemplate();
 
-        Button btnCriar = buttonTemplate("Criar Conta");
-        btnCriar.setOnAction(e -> {
+        Button linkCriar = buttonTemplate("Criar Conta");
+        linkCriar.setOnAction(e -> {
             String nome = fieldNome.getText();
             String email = fieldEmail.getText();
             String senha = fieldSenha.getText();
-            String tier = comboTier.getValue();
+            String tier = fieldTier.getText();
 
-            Conta novaConta = switch (tier) {
+            Conta conta = switch (tier) {
                 case "Premium" -> new Premium(nome, email, senha);
                 case "Admin" -> new Administrador(nome, email, senha);
                 default -> new Basic(nome, email, senha);
             };
-            // Add novaConta to your Servidor account list here if applicable
 
             fieldNome.clear();
             fieldEmail.clear();
@@ -258,15 +264,15 @@ public class Serverpage extends Page {
 
         VBox fields = new VBox(
                 sectionTitle,
-                new VBox(labelNome, fieldNome),
-                new VBox(labelEmail, fieldEmail),
-                new VBox(labelSenha, fieldSenha),
-                new VBox(labelTier, comboTier),
-                btnCriar
+                new VBox(8, labelNome, fieldNome),
+                new VBox(8, labelEmail, fieldEmail),
+                new VBox(8, labelSenha, fieldSenha),
+                new VBox(8, labelTier, fieldTier),
+                linkCriar
         );
-        fields.setSpacing(12);
+        fields.setSpacing(16);
         fields.setPadding(new Insets(16));
-        fields.setAlignment(Pos.CENTER_LEFT);
+        fields.setAlignment(Pos.CENTER);
         fields.setBackground(Background.fill(Servidor.getCorFundo()));
 
         return fields;

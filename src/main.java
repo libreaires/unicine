@@ -1,5 +1,3 @@
-// imports necessários:
-
 import client.Aplicativo;
 import servidor.Servidor;
 import servidor.conta.tiers.Administrador;
