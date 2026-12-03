@@ -6,8 +6,8 @@ import java.util.Arrays;
 import java.util.List;
 
 public class Playlist {
-    private String nome;
-    private List<Obra> conteudo;
+    private final String nome;
+    private final List<Obra> conteudo;
     private LocalDateTime data;
 
     Playlist(String nome) {

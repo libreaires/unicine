@@ -4,6 +4,7 @@ package client.page;
 import java.util.*;
 
 /* javafx */
+import javafx.animation.FadeTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.*;
@@ -11,6 +12,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.text.Font;
 import javafx.stage.*;
+import javafx.util.Duration;
 
 /* server */
 import servidor.*;
@@ -21,13 +23,21 @@ public class Homepage extends Page {
     // :::::: javafx :::::: /* on start */
     @Override
     public void start(Stage stage) {
-        stage.setScene(new Scene(create(), 1280, 720));
-        stage.setMaximized(true);
+        Scene scene = new Scene(create(), 1280, 720);
+        scene.setFill(Servidor.getCorFundo());
+        stage.setScene(scene);
+
+        stage.setFullScreenExitHint("");
+        stage.setFullScreen(true);
         stage.show();
     }
     public void start(Stage stage, String page) {
-        stage.setScene(new Scene(create(page), 1280, 720));
-        stage.setMaximized(true);
+        Scene scene = new Scene(create(page), 1280, 720);
+        scene.setFill(Servidor.getCorFundo());
+        stage.setScene(scene);
+
+        stage.setFullScreenExitHint("");
+        stage.setFullScreen(true);
         stage.show();
     }
 
@@ -37,19 +47,20 @@ public class Homepage extends Page {
         return create(defaultPage);
     }
     static Region create(String page) {
-        VBox startPage;
+        VBox homepage;
 
         switch (page) {
-            case "filmes" -> startPage = new VBox(header(), destaque(), filmes());
-            case "series" -> startPage = new VBox(header(), destaque(), series());
+            case "filmes" -> homepage = new VBox(header(), destaque(), filmes());
+            case "series" -> homepage = new VBox(header(), destaque(), series());
             default -> throw new IllegalArgumentException("PÁGINA INVÁLIDA!");
         }
 
         // style
-        startPage.setSpacing(32);
-        startPage.setBackground(Background.fill(Servidor.getCorFundo()));
+        homepage.setSpacing(32);
+        homepage.setPadding(new Insets(32));
+        homepage.setBackground(Background.fill(Servidor.getCorFundo()));
 
-        return startPage;
+        return homepage;
     }
 
     // :::::::::::: /* child nodes */
@@ -184,12 +195,24 @@ public class Homepage extends Page {
     // :::::::::::: /* METHODS */
     static void switchPage(Node node, String page) {
         Scene currentScene = node.getScene();
-        Stage currentStage = (Stage) currentScene.getWindow();
+        currentScene.setFill(Servidor.getCorFundo());
+        Parent currentRoot = currentScene.getRoot();
 
-        if (page.equals("editar")) {
-            currentStage.setScene(new Scene(Restrito.create(), 800, 600));
-        } else {
-            currentStage.setScene(new Scene(create(page), 800, 600));
-        }
+        FadeTransition fadeOut = new FadeTransition(Duration.millis(200), currentRoot);
+        fadeOut.setFromValue(1.0);
+        fadeOut.setToValue(0.0);
+
+        fadeOut.setOnFinished(event -> {
+            Parent nextRoot = page.equals("editar") ? Restrito.create() : create(page);
+            nextRoot.setOpacity(0.0);
+            currentScene.setRoot(nextRoot);
+
+            FadeTransition fadeIn = new FadeTransition(Duration.millis(200), nextRoot);
+            fadeIn.setFromValue(0.0);
+            fadeIn.setToValue(1.0);
+            fadeIn.play();
+        });
+
+        fadeOut.play();
     }
 }

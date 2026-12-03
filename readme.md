@@ -1,32 +1,85 @@
 # Unicine
-versão 0.2.60a
+```versão r0.9.86```
 
-A estrutura do backend já está basicamente feita,
-Agora só falta o aplicativo.
+### Um pouco mais sobre a criação...
 
-Porém, o back deve ter muito bug ainda, então se puderem, usem o ```src/servidor.java``` para testar o funcionamento.
+Aqui, a gente tem o aplicativo. Se a gente dá play no projeto, abre-se o aplicativo no menu de login.
+Você pode colocar as credenciais. Se você não colocar as informações todas, vai dar uma exceção, uma exceção com mensagem: ```"Tente novamente"```.
+E também vai dar exceção se você não colocar um e-mail válido, que não tenha o ```"@"```
 
-Ainda irei comentar e estruturar tudo direitinho, talvez até hoje mesmo eu mande outra versão já toda comentada...
+Temos também a página inicial (```Homepage.java```), que ele pega os filmes que estão no catálogo, na lista de filmes.
+É possível você escolher também se você vai mostrar filmes ou séries. Tem o destaque e tem como você editar. Vai pedir a senha.
+Coloca-se a senha que foi definida aqui na hora da criação do objeto servidor. Cadê? Main. Aqui.
 
-Mas se quiserem podem ir no ```src/app.java``` para testar o aplicativo, ainda num tem nada...
+No ```src/main.java``` ou na página de ```Editar```, você pode criar os filmes, séries e criar contas.
 
-# Sobre a biblioteca
+Esse aplicativo ainda tem algumas coisas faltando, mas a base toda já foi feita. Tá aqui apenas faltando a descrição dos filmes/seriados
 
-Para usar a biblioteca OpenJFX, preparei duas formas:
+Temos em ```Page``` a classe abstrata, que é a classe página. Aqui só define-se o estilo dos botões e *fields* de texto.
 
-## ```VS Code```
+## Como usar...
 
-Caso esteja no VS Code, talvez já esteja funcionando, se estiver no Windows.
+É só rodar o ```src/main.java```
 
-Caso não, vá em ```.vscode/settings.json``` e troque onde diz ```"lib/windows/*.jar"``` por ```"lib/linux/*.jar"``` ou ```"lib/macOS/*.jar"```, dependendo de seu sistema;
+Para interagir com o projeto por meio do ```main.java```, aqui está um exemplo:
 
-## ```IntelliJ```
+```java
+/* src/main.java */
 
-Agora, caso esteja no IntelliJ Idea, faça os seguintes passos:
+/* aqui seria um exemplo de interação
+com a estrutura do projeto... */
 
-1. No menu superior do IntelliJ, clique em ```File``` (```Arquivo```) e selecione ```Project Structure``` (```Estrutura do Projeto```).
-2. Na janela que se abrir, clique em ```Modules``` (```Módulos```) na barra lateral esquerda.
-3. Clique na aba ```Dependencies``` (```Dependências```) que fica no topo/centro da janela.
-4. Clique no ícone de ```+``` (mais) no canto direito e selecione ```JARs``` or ```Directories``` (```JARs``` ou ```Diretórios```).
-5. Navegue até a pasta do projeto, entre na pasta ```lib/``` e selecione apenas a subpasta correspondente ao sistema operacional dele (por exemplo, selecione a pasta ```windows``` se ele estiver no Windows).
-6. Clique em ```OK``` e depois em ```Apply``` (```Aplicar```).
+// imports necessários...
+import client.*;
+import servidor.*;
+import servidor.conta.tiers.*;
+import servidor.content.*;
+
+void main() {
+
+    // criando o backend
+    new Servidor("senha123"); // use uma senha BEM segura! tipo essa, bem segura né?
+    Catalog catalog = Servidor.getConteudo();
+
+    // Criando os filmes e as series
+    Filme filme1 = new Filme("Look back", "Caraca que negócio lindo vei...", "Lindo.", 2021, "12", 2);
+    Filme filme2 = new Filme("Star Wars III","Melhor filme de todos.","Incrível",2005,"12",2);
+    Seriado seriado1 = new Seriado("Loki", "A melhor coisa que a Marvel Studios já fez...", "Aura.", 2024, "14", 2);
+    Seriado seriado2 = new Seriado("The big band theory","BAZINGA!","Terror",2007,"12",12);
+    Seriado seriado3 = new Seriado("Wanda Vision","É muito massa :)","Suspense",2021,"12",1);
+
+    // Adicionando os filmes e as series no servidor
+    catalog.add(filme1);
+    catalog.add(filme2);
+    catalog.add(seriado1);
+    catalog.add(seriado2);
+    catalog.add(seriado3);
+
+    // Criando administrador e usuário quem pegou a referéncia?
+    Admin admin = Admin.criar("Michael","MichaelLegal@gmail.com","Escritório123","senha123");
+    Basic usuario = new Basic("Dwight","QueroSerChefe@yahoo.com","NinguémSabeEssaSenha098");
+
+    // Criando alguns episódios de duas series
+    Episode episode14 = new Episode("A Aproximação de Einstein",14,25,3);
+    Episode episode2 = new Episode("A Variante", 2, 54, 1);
+
+    // adicionando um episodio diferente para duas series diferentes
+    seriado1.add(episode14, admin);
+    seriado1.add(episode2, admin);
+
+    // as interações
+    usuario.favoritar(filme2);
+    usuario.comentar(filme2, 5, "Que filme perfeito!");
+
+    // Definindo a conta atual
+    Servidor.setConta(usuario);
+
+    // Abrindo o aplicativo...
+    Aplicativo.open();
+    
+}
+```
+
+## Dependências:
+
+O Backend de toda a lógica do programa usa apenas Java nativo, porêm, o frontend (o Aplicativo), é necessário a biblioteca ```JavaFX```

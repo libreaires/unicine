@@ -9,9 +9,9 @@ abstract public class Conta {
     private String email;
     private String senha;
     private int id;
-    private Boolean admin;
-    private Playlist favoritos;
-    private List<Playlist> salvos;
+    private final Boolean admin;
+    private final Playlist favoritos;
+    private final List<Playlist> salvos;
 
     // :::::::::::::::::: /* construtor */
     protected Conta(String nome, String email, String senha) {

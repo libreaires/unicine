@@ -2,7 +2,7 @@
 
 import client.Aplicativo;
 import servidor.Servidor;
-import servidor.conta.tiers.Admin;
+import servidor.conta.tiers.Administrador;
 import servidor.conta.tiers.Basic;
 import servidor.content.Catalog;
 import servidor.content.Episode;
@@ -28,16 +28,16 @@ void main() {
     catalog.add(seriado3);
 
     // Criando administrador e usuário quem pegou a referéncia?
-    Admin admin = Admin.criar("Michael","MichaelLegal@gmail.com","Escritório123","senha123");
-    Basic usuario = new Basic("Dwight","QueroSerChefe@yahoo.com","NinguémSabeEssaSenha098");
+    Administrador administrador = Administrador.criar("Michael","MichaelLegal@gmail.com","Escritoire123","senha123");
+    Basic usuario = new Basic("Dwight","QueroSerChefe@yahoo.com","NinguémSaberáEstaSenha098");
 
     // Criando alguns episódios de duas series
     Episode episode14 = new Episode("A Aproximação de Einstein",14,25,3);
     Episode episode2 = new Episode("A Variante", 2, 54, 1);
 
     // adicionando um episodio diferente para duas series diferentes
-    seriado1.add(episode14, admin);
-    seriado1.add(episode2, admin);
+    seriado1.add(episode14, administrador);
+    seriado1.add(episode2, administrador);
 
     // as interações
     usuario.favoritar(filme2);
@@ -46,5 +46,6 @@ void main() {
     // Definindo a conta atual
     Servidor.setConta(usuario);
 
+    // Abrindo o aplicativo
     Aplicativo.open();
 }

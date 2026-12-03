@@ -3,8 +3,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Description {
-    private List<String> description;
-    private String format;
+    private final List<String> description;
+    private final String format;
 
     // :::::::::::::::: /* construtores */
     public Description() {

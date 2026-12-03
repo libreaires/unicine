@@ -4,7 +4,7 @@ import javafx.application.*;
 import client.page.*;
 
 public class Aplicativo {
-    static void open() {
+    public static void open() {
         Application.launch(Login.class);
     }
 }

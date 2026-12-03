@@ -1,7 +1,8 @@
 package servidor.content;
+import servidor.interfaces.Interactions;
 import servidor.lib.Modifier;
 
-public class Episode {
+public class Episode implements Interactions {
     private String titulo;
     private int numero;
     private int duracao;
@@ -16,6 +17,7 @@ public class Episode {
     }
 
     // :::::::::::::::: /* manipulação */
+    @Override     //a versão do episódio para o contrato
     public Description sobre() {
         Description sobre = new Description();
         sobre.add("Episódio", numero);

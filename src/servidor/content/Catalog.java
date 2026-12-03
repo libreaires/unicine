@@ -31,8 +31,29 @@ public class Catalog {
         destaque = seriado;
         System.out.println("Serie: " + seriado.getTitulo() + " adicionada com sucesso!");
     }
+    public void list() {
+        for(Obra obra: getObras()){
+            obra.show();
+        }
+    }
+    public Obra find(String titulo){
+        for(Obra obra: getObras()){     //junta filmes e séries
+            if (obra.getTitulo().equalsIgnoreCase(titulo)) {
+                return obra;
+            }
+        }
 
-    // :::::::::::: /*
+        throw new IllegalArgumentException("Obra não encontrada: " + titulo);
+    }
+    public void remove(String titulo){
+        Obra obra = find(titulo);
+        filmes.remove(obra);
+        series.remove(obra);
+        System.out.println("Obra " + titulo + " removida com sucesso!");
+    }
+
+
+    // :::::::::::: /*getters*/
     public List<Filme> getFilmes() {
         return filmes;
     }
@@ -42,5 +63,11 @@ public class Catalog {
     public static Obra getDestaque() {
         Accessor.validate(destaque);
         return destaque;
+    }
+    public List<Obra> getObras() {     //junta filmes e series numa lista NOVA do tipo Obra
+        List<Obra> obras = new ArrayList<>();
+        obras.addAll(filmes);
+        obras.addAll(series);
+        return obras;
     }
 }

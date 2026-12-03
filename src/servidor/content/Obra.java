@@ -1,17 +1,18 @@
 package servidor.content;
 import servidor.conta.Conta;
-import servidor.conta.interactions.Comentario;
+import servidor.conta.interactions.Comment;
+import servidor.interfaces.Interactions;
 import servidor.lib.Modifier;
 import java.util.ArrayList;
 import java.util.List;
 
-abstract public class Obra {
+abstract public class Obra implements Interactions {
     private  String titulo;
     private String sinopse;
     private String genero;
     private int ano;
     private String idade;
-    private List<Comentario> comentarios;
+    private final List<Comment> comments;
     private String logo;
     private String fundo;
 
@@ -22,7 +23,7 @@ abstract public class Obra {
         this.genero = genero;
         this.ano = ano;
         this.idade = idade;
-        this.comentarios = new ArrayList<>();
+        this.comments = new ArrayList<>();
         this.logo = String.format("file:%s", logo);
         this.fundo = String.format("file:%s", fundo);
     }
@@ -32,10 +33,11 @@ abstract public class Obra {
         this.genero = genero;
         this.ano = ano;
         this.idade = idade;
-        this.comentarios = new ArrayList<>();
+        this.comments = new ArrayList<>();
     }
 
     // :::::::::::::::: /* métodos */
+    @Override
     public Description sobre() {
         Description sobre = new Description();
         sobre.add("Título", titulo);
@@ -66,8 +68,8 @@ abstract public class Obra {
     public String getIdade() {
         return idade;
     }
-    public List<Comentario> getComentarios() {
-        return comentarios;
+    public List<Comment> getComentarios() {
+        return comments;
     }
     public String getFundo() {
         return fundo;
@@ -106,15 +108,15 @@ abstract public class Obra {
 
     // :::::::::::: /* manipulação */
     public void addComentario(Conta conta, String string) {
-        Comentario comentario = new Comentario(conta, string);
-        comentarios.add(comentario);
+        Comment comment = new Comment(conta, string);
+        comments.add(comment);
     }
     public void addComentario(Conta conta, int estrelas, String string) {
-        Comentario comentario = new Comentario(conta, estrelas, string);
-        comentarios.add(comentario);
+        Comment comment = new Comment(conta, estrelas, string);
+        comments.add(comment);
     }
     public void addComentario(Conta conta, int estrelas) {
-        Comentario comentario = new Comentario(conta, estrelas);
-        comentarios.add(comentario);
+        Comment comment = new Comment(conta, estrelas);
+        comments.add(comment);
     }
 }

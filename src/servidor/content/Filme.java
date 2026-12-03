@@ -15,10 +15,10 @@ public class Filme extends Obra {
     }
 
     // :::::::::::::::: /* métodos */
-    @Override 
+    @Override     //sobrescreve o sobre() da Obra e reaproveita com super.sobre()
     public Description sobre() {
         Description sobre = super.sobre();
-        String duracaoTexto = String.format("%s" + "min.", String.valueOf(this.duracao));
+        String duracaoTexto = String.format("%s" + "min.", String.valueOf(this.duracao));     
         sobre.add("Duração do filme", duracaoTexto);
 
         return sobre;

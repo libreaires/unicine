@@ -4,6 +4,7 @@ package client.page;
 import java.io.*;
 
 /* javafx */
+import javafx.animation.FadeTransition;
 import javafx.event.ActionEvent;
 import javafx.geometry.*;
 import javafx.scene.*;
@@ -11,6 +12,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.text.*;
 import javafx.stage.*;
+import javafx.util.Duration;
 
 /* server */
 import servidor.*;
@@ -27,18 +29,19 @@ public class Login extends Page {
     private final Button button = buttonTemplate("Login");
 
     // :::::: javafx :::::: /* on start */
-    public void start(Stage page) throws IOException {
+    public void start(Stage stage) {
         if (Servidor.getConta() != null) {
             Conta conta = Servidor.getConta();
             System.out.printf("Signed in as %s...\n", conta.getNome());
-            page.setScene(new Scene(Homepage.create(), 1280, 720));
+            stage.setScene(new Scene(Homepage.create(), 1280, 720));
         } else {
             System.out.println("Enter your credentials and sign in!");
-            page.setScene(new Scene(create(), 1280, 720));
+            stage.setScene(new Scene(create(), 1280, 720));
         }
 
-        page.setMaximized(true);
-        page.show();
+        stage.setFullScreenExitHint("");
+        stage.setFullScreen(true);
+        stage.show();
     }
 
     // :::::: javafx :::::: /* on create */
@@ -56,12 +59,13 @@ public class Login extends Page {
         /* style */
         login.setAlignment(Pos.CENTER);
 
-        HBox loginPage = new HBox(login);
+        HBox page = new HBox(login);
         /* style */
-        loginPage.setBackground(Background.fill(Servidor.getCorFundo()));
-        loginPage.setAlignment(Pos.CENTER);
+        page.setBackground(Background.fill(Servidor.getCorFundo()));
+        page.setPadding(new Insets(32));
+        page.setAlignment(Pos.CENTER);
 
-        return loginPage;
+        return page;
     }
 
     // :::::::::::: /* CHILD NODES */
@@ -83,6 +87,14 @@ public class Login extends Page {
 
     // :::::::::::: /* MÉTODOS */
     private void entrar(ActionEvent e) {
+        if (fieldEmail.getText().isBlank() || fieldPassword.getText().isBlank() || fieldUsername.getText().isBlank()) {
+            throw new IllegalArgumentException("TENTE NOVAMENTE!");
+        }
+
+        if (!fieldEmail.getText().contains("@")) {
+            throw new IllegalArgumentException("INSIRA UM EMAIL VÁLIDO!");
+        }
+
         Scene currentScene = button.getScene();
         Stage currentStage = (Stage) currentScene.getWindow();
 
@@ -96,11 +108,32 @@ public class Login extends Page {
 
         continuar(currentStage);
     }
+
     void continuar(Stage page) {
-        try {
-            start(page);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        Scene scene = page.getScene();
+        scene.setFill(Servidor.getCorFundo());
+        Parent currentRoot = scene.getRoot();
+
+        // Transição
+        FadeTransition fadeOut = new FadeTransition(Duration.millis(250), currentRoot);
+        fadeOut.setFromValue(1.0);
+        fadeOut.setToValue(0.0);
+
+        fadeOut.setOnFinished(event -> {
+            System.out.printf("Signed in as %s...\n", Servidor.getConta().getNome());
+            Parent nextRoot = Homepage.create();
+            nextRoot.setOpacity(0.0);
+
+            // trocando root
+            scene.setRoot(nextRoot);
+
+            // fade in na página inicial
+            FadeTransition fadeIn = new FadeTransition(Duration.millis(250), nextRoot);
+            fadeIn.setFromValue(0.0);
+            fadeIn.setToValue(1.0);
+            fadeIn.play();
+        });
+
+        fadeOut.play();
     }
 }

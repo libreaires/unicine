@@ -1,10 +1,8 @@
 package servidor.interfaces;
 
-/* Interface para classes que interagem com o conteúdo */
-public interface Interactions {
-    boolean admin = false;
+import servidor.content.Description;
 
-    void favoritar();
-    void comentar();
-    void guardar();
+//contrato do sobre(), assinado por classes de famílias diferentes (Obra e Episodio)
+public interface Interactions {
+   Description sobre();
 }

@@ -10,7 +10,7 @@ public abstract class Request {
             throw new PermissionException();
         }
     }
-    public static void validate(String key) {
+    public static void validate(String key) {     //usa validarSegredo no lugar do !=
         if (!Servidor.validarSegredo(key)) {
             throw new PermissionException();
         }

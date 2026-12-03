@@ -2,7 +2,7 @@ package client.page;
 
 // ::::::::::::::: /* imports */
 import javafx.application.Application;
-import javafx.scene.control.Button;
+import javafx.scene.control.*;
 import javafx.scene.layout.Background;
 import javafx.scene.layout.Border;
 import servidor.Servidor;
@@ -32,5 +32,43 @@ public abstract class Page extends Application {
         button.setOnMouseExited(e -> button.setBorder(Border.stroke(Servidor.getCorTema())));
 
         return button;
+    }
+
+    // :::::::::::: /* FIELD TEMPLATE */
+    static TextField fieldTemplate() {
+        TextField field = new TextField();
+        // style
+        field.setBackground(Background.fill(Servidor.getCorTema()));
+        field.setBorder(Border.stroke(Servidor.getCorTema()));
+        // events
+        field.setOnMouseEntered(e -> field.setBorder(Border.stroke(Servidor.getCorTexto())));
+        field.setOnMouseExited(e -> field.setBorder(Border.stroke(Servidor.getCorTema())));
+
+        return field;
+    }
+    static TextField fieldTemplate(String prompt) {
+        TextField field = new TextField();
+        field.setPromptText(prompt);
+        // style
+        field.setBackground(Background.fill(Servidor.getCorTema()));
+        field.setBorder(Border.stroke(Servidor.getCorTema()));
+        // events
+        field.setOnMouseEntered(e -> field.setBorder(Border.stroke(Servidor.getCorTexto())));
+        field.setOnMouseExited(e -> field.setBorder(Border.stroke(Servidor.getCorTema())));
+
+        return field;
+    }
+
+    // :::::::::::: /* PASSWORD TEMPLATE */
+    static PasswordField passwordTemplate() {
+        PasswordField field = new PasswordField();
+        // style
+        field.setBackground(Background.fill(Servidor.getCorTema()));
+        field.setBorder(Border.stroke(Servidor.getCorTema()));
+        // events
+        field.setOnMouseEntered(e -> field.setBorder(Border.stroke(Servidor.getCorTexto())));
+        field.setOnMouseExited(e -> field.setBorder(Border.stroke(Servidor.getCorTema())));
+
+        return field;
     }
 }

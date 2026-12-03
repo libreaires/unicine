@@ -3,25 +3,25 @@ import servidor.conta.*;
 import servidor.lib.*;
 import java.time.LocalDateTime;
 
-public final class Comentario {
-    private Conta conta;
+public final class Comment {
+    private final Conta conta;
     private int estrelas;
     private String comentario;
     private LocalDateTime data;
 
     // :::::::::::: /* construtores */
-    public Comentario(Conta conta, int estrelas, String comentario) {
+    public Comment(Conta conta, int estrelas, String comentario) {
         this.conta = conta;
         this.estrelas = estrelas;
         this.comentario = comentario;
         this.data = LocalDateTime.now();
     }
-    public Comentario(Conta conta, String comentario) {
+    public Comment(Conta conta, String comentario) {
         this.conta = conta;
         this.comentario = comentario;
         this.data = LocalDateTime.now();
     }
-    public Comentario(Conta conta, int estrelas) {
+    public Comment(Conta conta, int estrelas) {
         this.conta = conta;
         this.estrelas = estrelas;
         this.data = LocalDateTime.now();

@@ -21,7 +21,7 @@ public class Seriado extends Obra {
     }
 
     // :::::::::::::::: /* manipulação */
-    @Override 
+    @Override
     public Description sobre() {
         Description sobre = super.sobre();
         sobre.add("Temporadas", temporadas);

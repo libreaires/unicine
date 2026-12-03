@@ -1,9 +1,9 @@
 package client.page;
 
 // ::::::::::::::: /* imports */
-import java.util.*;
 
 /* javafx */
+import javafx.animation.FadeTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.*;
@@ -11,28 +11,44 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.text.Font;
 import javafx.stage.*;
+import javafx.util.Duration;
 
 /* server */
 import servidor.*;
+import servidor.conta.Conta;
+import servidor.conta.tiers.Administrador;
+import servidor.conta.tiers.Basic;
+import servidor.conta.tiers.Premium;
 import servidor.content.*;
 
 public class Serverpage extends Page {
+
     // :::::: javafx :::::: /* on start */
     @Override
     public void start(Stage stage) {
-        stage.setScene(new Scene(create(), 1280, 720));
-        stage.setMaximized(true);
+        Scene scene = new Scene(create());
+        scene.setFill(Servidor.getCorFundo());
+        stage.setScene(scene);
+
+        stage.setFullScreenExitHint("");
+        stage.setFullScreen(true);
         stage.show();
     }
 
     // :::::: javafx :::::: /* on create */
     static Region create() {
-        VBox startPage = new VBox();
+        HBox fieldsGroups = new HBox(gerenciarFilmes(), gerenciarSeriados(), gerenciarContas());
         // style
-        startPage.setSpacing(32);
-        startPage.setBackground(Background.fill(Servidor.getCorFundo()));
+        fieldsGroups.setSpacing(16);
+        fieldsGroups.setBackground(Background.fill(Servidor.getCorFundo()));
 
-        return startPage;
+        VBox page = new VBox(header(), fieldsGroups);
+        // style
+        page.setSpacing(16);
+        page.setPadding(new Insets(32));
+        page.setBackground(Background.fill(Servidor.getCorFundo()));
+
+        return page;
     }
 
     // :::::::::::: /* child nodes */
@@ -43,130 +59,240 @@ public class Serverpage extends Page {
         labelName.setTextFill(Servidor.getCorTexto());
         labelName.setWrapText(true);
 
-        Button linkFilmes = buttonTemplate("Filmes");
-        Button linkSeries = buttonTemplate("Series");
-        Button linkEditar = buttonTemplate("Editar");
+        Button linkVoltar = buttonTemplate("< Voltar");
         // action
-        linkFilmes.setOnAction(e -> switchPage(linkFilmes, "filmes"));
-        linkSeries.setOnAction(e -> switchPage(linkSeries, "series"));
-        linkEditar.setOnAction(e -> switchPage(linkEditar, "editar"));
+        linkVoltar.setOnAction(e -> switchPage(linkVoltar));
 
-        HBox links = new HBox(linkFilmes, linkSeries, linkEditar);
+        HBox header = new HBox(linkVoltar, labelName);
         // style
-        links.setSpacing(8);
-
-        HBox header = new HBox(labelName, links);
-        // style
-        header.setSpacing(256);
+        header.setSpacing(16);
 
         return header;
     }
-    private static Region destaque() {
-        Obra obra = Servidor.getDestaque();
 
-        Label labelTitle = new Label(obra.getTitulo());
-        /* style */
-        labelTitle.setFont(Font.font(24));
-        labelTitle.setTextFill(Servidor.getCorTexto());
-        labelTitle.setWrapText(true);
+    // :::::::::::: /* CHILD NODES: GERENCIADORES DE FILMES */
+    private static Region gerenciarFilmes() {
+        Label sectionTitle = new Label("Adicionar Filme");
+        sectionTitle.setFont(Font.font(24));
+        sectionTitle.setTextFill(Servidor.getCorTexto());
 
-        Button linkMore = buttonTemplate();
+        Label labelTitulo = new Label("Título:");
+        labelTitulo.setTextFill(Servidor.getCorTexto());
+        TextField fieldTitulo = fieldTemplate();
 
-        VBox headerCard = new VBox(labelTitle, linkMore);
-        // style
-        headerCard.setSpacing(8);
-
-        Label labelSinopse = new Label(obra.getSinopse());
-        // style
-        labelSinopse.setFont(Font.font(16));
+        Label labelSinopse = new Label("Sinopse:");
         labelSinopse.setTextFill(Servidor.getCorTexto());
-        labelSinopse.setWrapText(true);
+        TextField fieldSinopse = fieldTemplate();
 
-        HBox destaque = new HBox(headerCard, labelSinopse);
+        Label labelGenero = new Label("Gênero:");
+        labelGenero.setTextFill(Servidor.getCorTexto());
+        TextField fieldGenero = fieldTemplate();
+
+        Label labelAno = new Label("Ano:");
+        labelAno.setTextFill(Servidor.getCorTexto());
+        TextField fieldAno = fieldTemplate();
+
+        Label labelIdade = new Label("Classificação Indicativa (Idade):");
+        labelIdade.setTextFill(Servidor.getCorTexto());
+        TextField fieldIdade = fieldTemplate();
+
+        Label labelDuracao = new Label("Duração (min):");
+        labelDuracao.setTextFill(Servidor.getCorTexto());
+        TextField fieldDuracao = fieldTemplate();
+
+        Button btnSalvar = buttonTemplate("Salvar Filme");
+        btnSalvar.setOnAction(e -> {
+            String titulo = fieldTitulo.getText();
+            String sinopse = fieldSinopse.getText();
+            String genero = fieldGenero.getText();
+            int ano = Integer.parseInt(fieldAno.getText());
+            String idade = fieldIdade.getText();
+            int duracao = Integer.parseInt(fieldDuracao.getText());
+
+            Filme novoFilme = new Filme(titulo, sinopse, genero, ano, idade, duracao);
+            Servidor.getConteudo().add(novoFilme);
+
+            fieldTitulo.clear();
+            fieldSinopse.clear();
+            fieldGenero.clear();
+            fieldAno.clear();
+            fieldIdade.clear();
+            fieldDuracao.clear();
+        });
+
+        HBox rowDetalhes = new HBox(12,
+                new VBox(labelAno, fieldAno),
+                new VBox(labelIdade, fieldIdade),
+                new VBox(labelDuracao, fieldDuracao)
+        );
+
+        VBox fields = new VBox(
+                sectionTitle,
+                new VBox(labelTitulo, fieldTitulo),
+                new VBox(labelSinopse, fieldSinopse),
+                new VBox(labelGenero, fieldGenero),
+                rowDetalhes,
+                btnSalvar
+        );
         // style
-        destaque.setSpacing(64);
-        destaque.setAlignment(Pos.CENTER);
+        fields.setSpacing(12);
+        fields.setPadding(new Insets(16));
+        fields.setAlignment(Pos.CENTER_LEFT);
+        fields.setBackground(Background.fill(Servidor.getCorFundo()));
 
-        return destaque;
+        return fields;
     }
-    static Region obraCard(Obra obra) {
-        Label titulo = new Label(obra.getTitulo());
-        // style
-        titulo.setFont(Font.font(26));
-        titulo.setTextFill(Servidor.getCorTexto());
 
-        VBox card = new VBox(titulo, buttonTemplate());
-        // style
-        card.setAlignment(Pos.CENTER);
-        card.setSpacing(16);
-        card.setBackground(Background.fill(Servidor.getCorFundo()));
-        card.setBorder(Border.stroke(Servidor.getCorTema()));
-        card.setPadding(new Insets(8));
-        card.setMinSize(90, 128);
-        card.setPrefSize(180, 256);
+    private static Region gerenciarSeriados() {
+        Label sectionTitle = new Label("Adicionar Seriado");
+        sectionTitle.setFont(Font.font(24));
+        sectionTitle.setTextFill(Servidor.getCorTexto());
 
-        return card;
+        Label labelTitulo = new Label("Título:");
+        labelTitulo.setTextFill(Servidor.getCorTexto());
+        TextField fieldTitulo = fieldTemplate();
+
+        Label labelSinopse = new Label("Sinopse:");
+        labelSinopse.setTextFill(Servidor.getCorTexto());
+        TextField fieldSinopse = fieldTemplate();
+
+        Label labelGenero = new Label("Gênero:");
+        labelGenero.setTextFill(Servidor.getCorTexto());
+        TextField fieldGenero = fieldTemplate();
+
+        Label labelAno = new Label("Ano:");
+        labelAno.setTextFill(Servidor.getCorTexto());
+        TextField fieldAno = fieldTemplate();
+
+        Label labelIdade = new Label("Classificação Indicativa (Idade):");
+        labelIdade.setTextFill(Servidor.getCorTexto());
+        TextField fieldIdade = fieldTemplate();
+
+        Label labelTemporadas = new Label("Temporadas:");
+        labelTemporadas.setTextFill(Servidor.getCorTexto());
+        TextField fieldTemporadas = fieldTemplate();
+
+        Button btnSalvar = buttonTemplate("Salvar Seriado");
+        btnSalvar.setOnAction(e -> {
+            String titulo = fieldTitulo.getText();
+            String sinopse = fieldSinopse.getText();
+            String genero = fieldGenero.getText();
+            int ano = Integer.parseInt(fieldAno.getText());
+            String idade = fieldIdade.getText();
+            int temporadas = Integer.parseInt(fieldTemporadas.getText());
+
+            Seriado novoSeriado = new Seriado(titulo, sinopse, genero, ano, idade, temporadas);
+            Servidor.getConteudo().add(novoSeriado);
+
+            fieldTitulo.clear();
+            fieldSinopse.clear();
+            fieldGenero.clear();
+            fieldAno.clear();
+            fieldIdade.clear();
+            fieldTemporadas.clear();
+        });
+
+        HBox rowDetalhes = new HBox(12,
+                new VBox(labelAno, fieldAno),
+                new VBox(labelIdade, fieldIdade),
+                new VBox(labelTemporadas, fieldTemporadas)
+        );
+
+        VBox fields = new VBox(
+                sectionTitle,
+                new VBox(labelTitulo, fieldTitulo),
+                new VBox(labelSinopse, fieldSinopse),
+                new VBox(labelGenero, fieldGenero),
+                rowDetalhes,
+                btnSalvar
+        );
+        fields.setSpacing(12);
+        fields.setPadding(new Insets(16));
+        fields.setAlignment(Pos.CENTER_LEFT);
+        fields.setBackground(Background.fill(Servidor.getCorFundo()));
+
+        return fields;
     }
-    private static Region filmes() {
-        Catalog catalog = Servidor.getConteudo();
-        int length = 10;
 
-        List<Region> listFilmes = new ArrayList<>();
-        for (Obra obra : catalog.getFilmes()) {
-            if (length > 0) {
-                listFilmes.add(obraCard(obra));
-                length = length - 1;
-            }
-        }
+    private static Region gerenciarContas() {
+        Label sectionTitle = new Label("Criar Conta");
+        sectionTitle.setFont(Font.font(24));
+        sectionTitle.setTextFill(Servidor.getCorTexto());
 
-        HBox filmes = new HBox(8);
-        filmes.getChildren().addAll(listFilmes);
-        // style
-        filmes.setPadding(new Insets(8));
+        Label labelNome = new Label("Nome:");
+        labelNome.setTextFill(Servidor.getCorTexto());
+        TextField fieldNome = fieldTemplate();
 
-        Label sectionName = new Label("Filmes");
-        // style
-        sectionName.setFont(Font.font(26));
-        sectionName.setTextFill(Servidor.getCorTexto());
+        Label labelEmail = new Label("E-mail:");
+        labelEmail.setTextFill(Servidor.getCorTexto());
+        TextField fieldEmail = fieldTemplate();
 
-        VBox section = new VBox(sectionName, filmes);
-        // style
-        section.setSpacing(8);
+        Label labelSenha = new Label("Senha:");
+        labelSenha.setTextFill(Servidor.getCorTexto());
+        PasswordField fieldSenha = passwordTemplate();
 
-        return section;
-    }
-    private static Region series() {
-        Catalog catalog = Servidor.getConteudo();
-        int length = 10;
+        Label labelTier = new Label("Plano:");
+        labelTier.setTextFill(Servidor.getCorTexto());
+        ComboBox<String> comboTier = new ComboBox<>();
+        comboTier.getItems().addAll("Basic", "Premium", "Admin");
+        comboTier.setValue("Basic");
 
-        List<Region> listSeries = new ArrayList<>();
-        for (Obra obra : Catalog.getSeries()) {
-            if (length > 0) {
-                listSeries.add(obraCard(obra));
-                length = length - 1;
-            }
-        }
+        Button btnCriar = buttonTemplate("Criar Conta");
+        btnCriar.setOnAction(e -> {
+            String nome = fieldNome.getText();
+            String email = fieldEmail.getText();
+            String senha = fieldSenha.getText();
+            String tier = comboTier.getValue();
 
-        HBox series = new HBox(8);
-        series.getChildren().addAll(listSeries);
-        // style
-        series.setPadding(new Insets(8));
+            Conta novaConta = switch (tier) {
+                case "Premium" -> new Premium(nome, email, senha);
+                case "Admin" -> new Administrador(nome, email, senha);
+                default -> new Basic(nome, email, senha);
+            };
+            // Add novaConta to your Servidor account list here if applicable
 
-        Label sectionName = new Label("Series");
-        // style
-        sectionName.setFont(Font.font(26));
-        sectionName.setTextFill(Servidor.getCorTexto());
+            fieldNome.clear();
+            fieldEmail.clear();
+            fieldSenha.clear();
+        });
 
-        VBox section = new VBox(sectionName, series);
-        // style
-        section.setSpacing(8);
+        VBox fields = new VBox(
+                sectionTitle,
+                new VBox(labelNome, fieldNome),
+                new VBox(labelEmail, fieldEmail),
+                new VBox(labelSenha, fieldSenha),
+                new VBox(labelTier, comboTier),
+                btnCriar
+        );
+        fields.setSpacing(12);
+        fields.setPadding(new Insets(16));
+        fields.setAlignment(Pos.CENTER_LEFT);
+        fields.setBackground(Background.fill(Servidor.getCorFundo()));
 
-        return section;
+        return fields;
     }
 
     // :::::::::::: /* METHODS */
-    static void switchPage(Node node, String page) {
+    static void switchPage(Node node) {
         Scene currentScene = node.getScene();
-        Stage currentStage = (Stage) currentScene.getWindow();
+        currentScene.setFill(Servidor.getCorFundo());
+        Parent currentRoot = currentScene.getRoot();
+
+        FadeTransition fadeOut = new FadeTransition(Duration.millis(200), currentRoot);
+        fadeOut.setFromValue(1.0);
+        fadeOut.setToValue(0.0);
+
+        fadeOut.setOnFinished(event -> {
+            Parent nextRoot = Homepage.create();
+            nextRoot.setOpacity(0.0);
+            currentScene.setRoot(nextRoot);
+
+            FadeTransition fadeIn = new FadeTransition(Duration.millis(200), nextRoot);
+            fadeIn.setFromValue(0.0);
+            fadeIn.setToValue(1.0);
+            fadeIn.play();
+        });
+
+        fadeOut.play();
     }
 }
